@@ -1,9 +1,21 @@
 import cv2
 import pytesseract
 import re
+import platform
+import shutil
+from glob import glob
 
-# Set your Tesseract path here if needed on Windows:
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+# Configure Tesseract binary path for each platform.
+if platform.system() == "Windows":
+    pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+else:
+    detected_tesseract = shutil.which("tesseract")
+    if detected_tesseract:
+        pytesseract.pytesseract.tesseract_cmd = detected_tesseract
+    elif platform.system() == "Darwin":
+        cellar_candidates = sorted(glob("/usr/local/Cellar/tesseract/*/bin/tesseract"))
+        if cellar_candidates:
+            pytesseract.pytesseract.tesseract_cmd = cellar_candidates[-1]
 
 
 def preprocess_for_ocr(plate_img):
